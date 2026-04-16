@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d0d0d">
+<title>Escuela de Automovilismo García</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════
+   TOKENS — Marca García: Negro + Dorado
+═══════════════════════════════════ */
+:root {
+  --bg:        #0d0d0d;
+  --bg2:       #111111;
+  --bg3:       #161616;
+  --s1:        #1c1c1c;
+  --s2:        #222222;
+  --s3:        #2a2a2a;
+  --brd:       #2c2c2c;
+  --brd2:      #383838;
+  --gold:      #c9a227;
+  --gold-l:    #e0b93a;
+  --gold-d:    #9c7a12;
+  --gold-bg:   rgba(201,162,39,.08);
+  --gold-glow: rgba(201,162,39,.18);
+  --txt:       #ede8d8;
+  --txt2:      #9a8a6a;
+  --txt3:      #504030;
+  --ok:        #3dbe6c;
+  --warn:      #e8a020;
+  --err:       #e04040;
+  --inf:       #4a90c4;
+  --font:      'Montserrat', sans-serif;
+  --serif:     'Playfair Display', serif;
+  --r:         13px;
+  --r2:        8px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:14px;-webkit-text-size-adjust:100%;}
+body{font-family:var(--font);background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--brd2);border-radius:2px;}
+*{-webkit-tap-highlight-color:transparent;}
+
+/* ── Utils ── */
+.hidden{display:none!important;}
+.w-full{width:100%;}
+.flex{display:flex;}.col{flex-direction:column;}
+.ac{align-items:center;}.jb{justify-content:space-between;}
+.g2{gap:8px;}.g3{gap:12px;}.g4{gap:16px;}
+.mt1{margin-top:4px;}.mt2{margin-top:8px;}.mt3{margin-top:12px;}.mt4{margin-top:16px;}.mb4{margin-bottom:16px;}
+.gold{color:var(--gold);}.muted{color:var(--txt2);}
+.sm{font-size:12px;}.xs{font-size:11px;}.xxs{font-size:10px;}
+.bold{font-weight:700;}.mono{font-variant-numeric:tabular-nums;}
+
+/* ═══════════════════════════════════
+   SETUP SCREEN
+═══════════════════════════════════ */
+#setup-screen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:20px;
+  background:radial-gradient(ellipse at 20% 30%,rgba(201,162,39,.06) 0,transparent 50%),var(--bg);
+}
+.setup-card{
+  background:var(--s1);border:1px solid var(--brd2);border-top:2px solid var(--gold);
+  border-radius:18px;padding:36px 32px;width:100%;max-width:520px;
+  box-shadow:0 40px 80px rgba(0,0,0,.7),0 0 0 1px rgba(201,162,39,.05);
+  animation:slideUp .5s cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.setup-brand{text-align:center;margin-bottom:28px;}
+.setup-gicon{
+  width:68px;height:68px;margin:0 auto 14px;border-radius:16px;
+  border:2px solid var(--gold);background:var(--gold-bg);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-size:36px;color:var(--gold-l);
+  box-shadow:0 8px 24px var(--gold-glow);
+}
+.setup-brand h1{font-family:var(--serif);font-size:22px;color:var(--gold-l);line-height:1.2;}
+.setup-brand p{font-size:11px;color:var(--txt2);letter-spacing:2px;text-transform:uppercase;margin-top:5px;}
+.steps{display:flex;flex-direction:column;gap:10px;margin:20px 0;}
+.step{display:flex;gap:12px;background:var(--bg3);border:1px solid var(--brd);border-radius:10px;padding:12px 14px;}
+.step-n{width:26px;height:26px;border-radius:50%;background:var(--gold);color:#000;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.step-t{font-size:12px;color:var(--txt2);line-height:1.6;}
+.step-t strong{color:var(--txt);}
+.step-t a{color:var(--gold);text-decoration:none;}
+.step-t a:hover{text-decoration:underline;}
+.setup-note{background:rgba(201,162,39,.07);border:1px solid rgba(201,162,39,.2);border-radius:10px;padding:12px 14px;font-size:12px;color:var(--txt2);line-height:1.6;margin-bottom:20px;}
+.setup-note strong{color:var(--gold-l);}
+.err-box{background:rgba(224,64,64,.1);border:1px solid rgba(224,64,64,.3);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--err);margin-bottom:12px;}
+
+/* ═══════════════════════════════════
+   LOGIN
+═══════════════════════════════════ */
+#login-screen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:radial-gradient(ellipse at 25% 25%,rgba(201,162,39,.06) 0,transparent 55%),var(--bg);
+  position:relative;
+}
+#login-screen::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(201,162,39,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(201,162,39,.03) 1px,transparent 1px);
+  background-size:50px 50px;
+}
+.login-card{
+  background:var(--s1);border:1px solid var(--brd2);border-top:2px solid var(--gold);
+  border-radius:20px;padding:40px 36px;width:100%;max-width:400px;
+  box-shadow:0 40px 80px rgba(0,0,0,.7),0 0 0 1px rgba(201,162,39,.04);
+  position:relative;z-index:1;
+  animation:slideUp .6s cubic-bezier(.16,1,.3,1) both;
+}
+.l-brand{text-align:center;margin-bottom:30px;}
+.l-gicon{
+  width:64px;height:64px;margin:0 auto 14px;border-radius:15px;
+  border:2px solid var(--gold);background:var(--gold-bg);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-size:34px;color:var(--gold-l);
+  box-shadow:0 8px 24px var(--gold-glow);
+}
+.l-brand h1{font-family:var(--serif);font-size:19px;color:var(--gold-l);line-height:1.25;}
+.l-brand p{font-size:10px;color:var(--txt2);letter-spacing:2.5px;text-transform:uppercase;margin-top:5px;}
+.ms-strip{
+  display:flex;align-items:center;gap:10px;background:var(--bg3);
+  border:1px solid var(--brd2);border-radius:10px;padding:11px 13px;margin-bottom:22px;
+}
+.ms-sq{display:grid;grid-template-columns:1fr 1fr;gap:2px;width:24px;height:24px;flex-shrink:0;}
+.ms-sq div{border-radius:1px;}
+.ms-r{background:#f35325;}.ms-g{background:#81bc06;}.ms-b{background:#05a6f0;}.ms-y{background:#ffba08;}
+.ms-strip p{font-size:11px;color:var(--txt2);line-height:1.5;}
+.ms-strip strong{color:var(--txt);display:block;margin-bottom:1px;}
+
+/* ═══════════════════════════════════
+   INPUTS & BUTTONS
+═══════════════════════════════════ */
+.field{margin-bottom:14px;}
+.field label,.lbl{display:block;font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--txt2);margin-bottom:5px;}
+.lbl-req::after{content:' *';color:var(--gold);}
+input[type=text],input[type=password],input[type=number],input[type=tel],
+input[type=email],input[type=date],select,textarea{
+  width:100%;background:var(--bg3);border:1px solid var(--brd2);border-radius:var(--r2);
+  padding:11px 13px;color:var(--txt);font-size:13px;font-family:var(--font);
+  outline:none;transition:border-color .2s,box-shadow .2s;appearance:none;-webkit-appearance:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.1);}
+input::placeholder,textarea::placeholder{color:var(--txt3);}
+select option{background:var(--bg3);color:var(--txt);}
+textarea{resize:vertical;min-height:64px;}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:11px 20px;border:none;border-radius:var(--r2);cursor:pointer;
+  font-family:var(--font);font-size:13px;font-weight:700;letter-spacing:.2px;
+  transition:all .2s;white-space:nowrap;touch-action:manipulation;
+}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-d));color:#000;box-shadow:0 4px 16px var(--gold-glow);}
+.btn-gold:hover{filter:brightness(1.1);transform:translateY(-1px);}
+.btn-gold:active{transform:translateY(0);}
+.btn-ghost{background:var(--s3);color:var(--txt2);border:1px solid var(--brd);}
+.btn-ghost:hover{background:var(--s2);color:var(--txt);}
+.btn-ok{background:linear-gradient(135deg,var(--ok),#2a9050);color:#fff;}
+.btn-err{background:linear-gradient(135deg,var(--err),#a02020);color:#fff;}
+.btn-sm{padding:7px 13px;font-size:11px;border-radius:6px;}
+.btn-xs{padding:5px 10px;font-size:10px;border-radius:5px;}
+
+/* ═══════════════════════════════════
+   APP SHELL
+═══════════════════════════════════ */
+#app{display:grid;grid-template-rows:54px 1fr;grid-template-columns:220px 1fr;min-height:100vh;}
+
+/* ── TOPBAR ── */
+#topbar{
+  grid-column:1/-1;background:var(--s1);
+  border-bottom:1px solid rgba(201,162,39,.12);
+  display:flex;align-items:center;padding:0 16px;gap:12px;
+  position:sticky;top:0;z-index:200;
+}
+#menu-btn{display:none;background:var(--s3);border:1px solid var(--brd);border-radius:8px;padding:8px;cursor:pointer;color:var(--txt2);font-size:18px;line-height:1;}
+.tb-brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0;}
+.tb-ico{
+  width:34px;height:34px;flex-shrink:0;border-radius:8px;
+  border:1px solid rgba(201,162,39,.25);background:var(--bg3);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-size:18px;color:var(--gold-l);
+}
+.tb-txt{min-width:0;}
+.tb-name{font-family:var(--serif);font-size:13px;color:var(--gold-l);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tb-sub{font-size:9px;color:var(--txt3);letter-spacing:1.5px;text-transform:uppercase;}
+#clock{font-size:12px;color:var(--txt2);font-weight:600;font-variant-numeric:tabular-nums;background:var(--bg3);padding:5px 10px;border-radius:6px;border:1px solid var(--brd);white-space:nowrap;}
+.user-chip{display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--brd2);border-radius:9px;padding:5px 12px 5px 5px;}
+.ava{width:28px;height:28px;border-radius:7px;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;color:#000;flex-shrink:0;}
+.ava-a{background:linear-gradient(135deg,var(--gold),var(--gold-d));}
+.ava-e{background:linear-gradient(135deg,#4a90c4,#2a5a8a);color:#fff!important;}
+.u-name{font-size:12px;font-weight:700;color:var(--txt);white-space:nowrap;}
+.u-role{font-size:10px;color:var(--txt2);}
+
+/* ── SIDEBAR ── */
+#sidebar{
+  background:var(--s1);border-right:1px solid var(--brd);
+  overflow-y:auto;position:sticky;top:54px;height:calc(100vh - 54px);
+  padding:14px 0;transition:transform .28s ease;
+}
+.nav-sec{padding:10px 15px 3px;font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--txt3);}
+.ni{
+  display:flex;align-items:center;gap:9px;padding:10px 15px;cursor:pointer;
+  border-left:3px solid transparent;font-size:13px;font-weight:500;color:var(--txt2);
+  transition:all .14s;user-select:none;
+}
+.ni:hover{background:var(--bg3);color:var(--txt);}
+.ni.on{background:var(--gold-bg);border-left-color:var(--gold);color:var(--gold-l);}
+.ni-ic{width:30px;height:30px;border-radius:7px;background:var(--s3);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;transition:background .14s;}
+.ni.on .ni-ic{background:rgba(201,162,39,.15);}
+
+/* ── MAIN ── */
+#main{overflow-y:auto;background:var(--bg);padding:20px;}
+#sidebar-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:150;}
+
+/* ═══════════════════════════════════
+   SECTIONS
+═══════════════════════════════════ */
+.sec{display:none;}
+.sec.on{display:block;}
+.ph{margin-bottom:20px;}
+.ph h2{font-size:20px;font-weight:800;letter-spacing:-.3px;}
+.ph h2 span{color:var(--gold);}
+.ph p{font-size:12px;color:var(--txt2);margin-top:3px;}
+
+/* ── Cards ── */
+.card{background:var(--s1);border:1px solid var(--brd);border-radius:var(--r);padding:18px;margin-bottom:14px;}
+.ct{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:14px;}
+.ctit{font-size:13px;font-weight:700;}
+.csub{font-size:11px;color:var(--txt2);margin-top:2px;}
+
+/* ── Stats ── */
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px;margin-bottom:14px;}
+.stat{background:var(--s1);border:1px solid var(--brd);border-radius:var(--r);padding:16px;transition:border-color .2s,transform .2s;position:relative;overflow:hidden;}
+.stat:hover{border-color:var(--gold);transform:translateY(-2px);}
+.stat::after{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:radial-gradient(circle,var(--gold-bg) 0,transparent 70%);}
+.s-ico{font-size:22px;margin-bottom:10px;}
+.s-val{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.5px;line-height:1;margin-bottom:4px;}
+.s-lbl{font-size:10px;color:var(--txt2);font-weight:600;letter-spacing:.8px;text-transform:uppercase;}
+
+/* ── Badges ── */
+.b{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap;}
+.b::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.b-ok{background:rgba(61,190,108,.12);color:var(--ok);border:1px solid rgba(61,190,108,.25);}
+.b-ok::before{background:var(--ok);}
+.b-gold{background:var(--gold-bg);color:var(--gold-l);border:1px solid rgba(201,162,39,.25);}
+.b-gold::before{background:var(--gold);}
+.b-inf{background:rgba(74,144,196,.12);color:var(--inf);border:1px solid rgba(74,144,196,.25);}
+.b-inf::before{background:var(--inf);}
+.b-warn{background:rgba(232,160,32,.12);color:var(--warn);border:1px solid rgba(232,160,32,.25);}
+.b-warn::before{background:var(--warn);}
+.b-err{background:rgba(224,64,64,.12);color:var(--err);border:1px solid rgba(224,64,64,.25);}
+.b-err::before{background:var(--err);}
+
+/* ── Tables ── */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+thead th{padding:9px 11px;text-align:left;font-size:10px;font-weight:700;color:var(--txt3);letter-spacing:.9px;text-transform:uppercase;border-bottom:1px solid var(--brd);white-space:nowrap;background:var(--bg3);}
+tbody tr{border-bottom:1px solid var(--brd);transition:background .12s;}
+tbody tr:hover{background:var(--bg3);}
+tbody tr:last-child{border-bottom:none;}
+tbody td{padding:10px 11px;color:var(--txt2);vertical-align:middle;}
+tbody td:first-child{color:var(--txt);}
+.tn{font-variant-numeric:tabular-nums;font-weight:700;color:var(--gold-l)!important;}
+
+/* ── Form Grid ── */
+.fg{display:grid;gap:13px;}
+.fg2{grid-template-columns:1fr 1fr;}
+.fg3{grid-template-columns:1fr 1fr 1fr;}
+.c2{grid-column:span 2;}
+.c3{grid-column:span 3;}
+
+/* ── Divider ── */
+.div{height:1px;background:var(--brd);margin:16px 0;}
+.div-t{display:flex;align-items:center;gap:10px;margin:16px 0;color:var(--txt3);font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;}
+.div-t::before,.div-t::after{content:'';flex:1;height:1px;background:var(--brd);}
+
+/* ── Pay Type ── */
+.pay-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:5px;}
+.pay-card{background:var(--bg3);border:2px solid var(--brd2);border-radius:10px;padding:13px;cursor:pointer;transition:all .14s;display:flex;align-items:center;gap:12px;}
+.pay-card:hover{border-color:var(--gold);}
+.pay-card.on{border-color:var(--gold);background:var(--gold-bg);}
+.pc-ico{font-size:26px;flex-shrink:0;}
+.pc-tit{font-size:14px;font-weight:700;color:var(--txt);}
+.pc-sub{font-size:11px;color:var(--txt2);margin-top:2px;}
+
+/* ── Banks ── */
+.banks{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:5px;}
+.bk{background:var(--bg3);border:2px solid var(--brd2);border-radius:10px;padding:9px 6px;cursor:pointer;transition:all .14s;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;}
+.bk:hover{border-color:var(--gold);transform:translateY(-2px);}
+.bk.on{border-color:var(--gold);background:var(--gold-bg);box-shadow:0 0 0 3px rgba(201,162,39,.1);}
+.bk img{height:34px;width:76px;object-fit:contain;border-radius:4px;}
+.bk-fb{display:none;font-size:16px;font-weight:900;color:var(--gold);height:34px;align-items:center;justify-content:center;}
+.bk-n{font-size:9px;font-weight:700;color:var(--txt2);line-height:1.3;}
+
+/* ── Service Toggles ── */
+.srv-tog{background:var(--bg3);border:2px solid var(--brd2);border-radius:10px;padding:13px 15px;cursor:pointer;transition:all .14s;display:flex;align-items:center;gap:12px;}
+.srv-tog:hover{border-color:var(--gold);}
+.srv-tog.on{border-color:var(--gold);background:var(--gold-bg);}
+.st-ico{font-size:24px;flex-shrink:0;}
+.st-t1{font-size:14px;font-weight:700;color:var(--txt);}
+.st-t2{font-size:11px;color:var(--txt2);margin-top:2px;}
+.sw{width:38px;height:21px;border-radius:11px;background:var(--brd2);position:relative;margin-left:auto;flex-shrink:0;transition:background .2s;}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:15px;height:15px;border-radius:50%;background:#fff;transition:transform .2s;}
+.srv-tog.on .sw{background:var(--gold);}
+.srv-tog.on .sw::after{transform:translateX(17px);}
+
+/* ── Amount box ── */
+.amt-box{background:var(--bg3);border:1px solid var(--brd2);border-radius:10px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;}
+.amt-lbl{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--txt2);}
+.amt-val{font-size:28px;font-weight:900;color:var(--gold-l);font-variant-numeric:tabular-nums;}
+
+/* ── Period chips ── */
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+.chip{padding:7px 13px;border-radius:20px;border:1px solid var(--brd2);background:var(--bg3);color:var(--txt2);cursor:pointer;font-size:11px;font-weight:700;transition:all .14s;white-space:nowrap;}
+.chip:hover{border-color:var(--gold);color:var(--gold-l);}
+.chip.on{background:var(--gold-bg);border-color:var(--gold);color:var(--gold-l);}
+
+/* ── Filter bar ── */
+.fbar{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;}
+.fbar .field{min-width:110px;flex:1;margin-bottom:0;}
+
+/* ── Chart bars ── */
+.ch-rows{display:flex;flex-direction:column;gap:10px;}
+.ch-row{display:flex;align-items:center;gap:9px;}
+.ch-lbl{font-size:11px;color:var(--txt2);width:80px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ch-trk{flex:1;background:var(--s3);border-radius:4px;height:9px;overflow:hidden;}
+.ch-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--gold),var(--gold-d));transition:width .8s cubic-bezier(.16,1,.3,1);}
+.ch-fill-b{background:linear-gradient(90deg,var(--inf),#2a5a8a);}
+.ch-val{font-size:11px;color:var(--txt2);width:80px;text-align:right;font-variant-numeric:tabular-nums;}
+
+/* ── Loading ── */
+#loading{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;}
+.spin{width:40px;height:40px;border:3px solid var(--brd2);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin-t{font-size:13px;color:var(--txt2);font-weight:600;}
+
+/* ── Toast ── */
+#toasts{position:fixed;top:62px;right:14px;z-index:3000;display:flex;flex-direction:column;gap:7px;pointer-events:none;}
+.toast{background:var(--s2);border:1px solid var(--brd2);border-radius:10px;padding:11px 15px;display:flex;align-items:center;gap:9px;box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:all;max-width:300px;animation:tIn .28s cubic-bezier(.16,1,.3,1);}
+@keyframes tIn{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:translateX(0)}}
+.t-ok{border-left:3px solid var(--ok);}
+.t-err{border-left:3px solid var(--err);}
+.t-inf{border-left:3px solid var(--gold);}
+.t-warn{border-left:3px solid var(--warn);}
+.t-ico{font-size:17px;flex-shrink:0;}
+.t-msg{font-size:12px;font-weight:500;color:var(--txt);line-height:1.4;}
+
+/* ── Empty ── */
+.empty{text-align:center;padding:44px 20px;}
+.ei{font-size:40px;margin-bottom:12px;}
+.empty p{font-size:13px;color:var(--txt3);}
+
+/* ── FAB ── */
+#fab{position:fixed;bottom:22px;right:18px;z-index:100;width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--gold),var(--gold-d));border:none;cursor:pointer;font-size:24px;color:#000;box-shadow:0 8px 24px var(--gold-glow);transition:all .2s;display:none;align-items:center;justify-content:center;}
+#fab:hover{transform:scale(1.1) rotate(10deg);}
+
+/* ── Responsive ── */
+@media(max-width:768px){
+  #app{grid-template-columns:1fr;}
+  #sidebar{position:fixed;top:54px;left:0;bottom:0;width:230px;z-index:160;transform:translateX(-100%);}
+  #sidebar.open{transform:translateX(0);}
+  #sidebar-ov{display:block;}
+  #menu-btn{display:flex!important;}
+  #clock{display:none;}
+  #main{padding:13px;}
+  .fg2{grid-template-columns:1fr;}
+  .fg3{grid-template-columns:1fr;}
+  .c2,.c3{grid-column:span 1;}
+  .stats{grid-template-columns:1fr 1fr;}
+  #fab{display:flex!important;}
+  .pay-row{grid-template-columns:1fr;}
+  .banks{grid-template-columns:repeat(auto-fill,minmax(82px,1fr));}
+}
+@media(max-width:400px){
+  .stats{grid-template-columns:1fr 1fr;}
+  .login-card,.setup-card{padding:26px 18px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     PANTALLA DE CONFIGURACIÓN (primera vez)
+══════════════════════════════════════════ -->
+<div id="setup-screen">
+  <div class="setup-card">
+    <div class="setup-brand">
+      <div class="setup-gicon">G</div>
+      <h1>Escuela de Automovilismo García</h1>
+      <p>Configuración inicial del sistema</p>
+    </div>
+
+    <div class="setup-note">
+      <strong>¿Ya tienes el script configurado?</strong><br>
+      Si ya creaste el Apps Script y tienes la URL, pégala abajo directamente. Si no, sigue los pasos:
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-n">1</div>
+        <div class="step-t">
+          Ve a <a href="https://script.google.com" target="_blank">script.google.com</a> → <strong>Nuevo proyecto</strong> → borra todo y pega el código del archivo <strong>garcia-apps-script-v2.js</strong>. Guarda con Ctrl+S.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">2</div>
+        <div class="step-t">
+          Clic en <strong>Ejecutar → testScript</strong> para inicializar las hojas. Autoriza todos los permisos que pide Google.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">3</div>
+        <div class="step-t">
+          Clic en <strong>Implementar → Nueva implementación</strong>.<br>
+          Tipo: <strong>Aplicación web</strong> · Ejecutar como: <strong>Yo</strong> · Acceso: <strong>Cualquier persona</strong> → Implementar.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">4</div>
+        <div class="step-t">
+          Copia la URL que aparece (termina en <strong>/exec</strong>) y pégala abajo.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">5</div>
+        <div class="step-t">
+          <strong>IMPORTANTE:</strong> Para que funcione desde archivo local, abre Chrome con este flag: Arrastra el HTML a Chrome, o súbelo a <a href="https://drive.google.com" target="_blank">Google Drive</a> y ábrelo desde ahí para evitar errores CORS.
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>URL del Google Apps Script</label>
+      <input type="text" id="cfg-url" placeholder="https://script.google.com/macros/s/AKfycby.../exec" style="font-size:12px">
+    </div>
+    <div id="cfg-err" class="err-box hidden"></div>
+    <button class="btn btn-gold w-full" onclick="probarYGuardarConfig()">🔗 Probar Conexión y Guardar</button>
+    <div style="text-align:center;margin-top:10px;font-size:11px;color:var(--txt3)">— o —</div>
+    <button class="btn btn-ghost w-full" style="margin-top:8px" onclick="modoDemo()">🧪 Modo Demo (sin Google Sheet)</button>
+    <p style="font-size:10px;color:var(--txt3);text-align:center;margin-top:10px">El modo demo guarda en el navegador. Útil para probar el sistema antes de configurar la nube.</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     LOGIN
+══════════════════════════════════════════ -->
+<div id="login-screen" class="hidden">
+  <div class="login-card">
+    <div class="l-brand">
+      <div class="l-gicon">G</div>
+      <h1>Escuela de Automovilismo García</h1>
+      <p>Sistema de Gestión</p>
+    </div>
+    <div class="ms-strip">
+      <div class="ms-sq">
+        <div class="ms-r"></div><div class="ms-g"></div>
+        <div class="ms-b"></div><div class="ms-y"></div>
+      </div>
+      <p><strong>Acceso corporativo</strong>Usuario y contraseña asignados por el administrador.</p>
+    </div>
+    <div id="l-err" class="err-box hidden"></div>
+    <div class="field">
+      <label>Usuario o correo</label>
+      <input type="text" id="l-u" placeholder="nombre o correo corporativo" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>Contraseña</label>
+      <input type="password" id="l-p" placeholder="••••••••">
+    </div>
+    <button class="btn btn-gold w-full" onclick="login()">🔐 Ingresar al Sistema</button>
+    <p class="xs muted" style="text-align:center;margin-top:14px">¿Problemas? Contacta al administrador.</p>
+    <p class="xxs" style="color:var(--txt3);text-align:center;margin-top:8px;cursor:pointer" onclick="volverConfig()">⚙️ Cambiar configuración</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     APP
+══════════════════════════════════════════ -->
+<div id="app" class="hidden">
+  <!-- TOPBAR -->
+  <header id="topbar">
+    <button id="menu-btn" onclick="toggleSB()">☰</button>
+    <div class="tb-brand">
+      <div class="tb-ico">G</div>
+      <div class="tb-txt">
+        <div class="tb-name">Escuela de Automovilismo García</div>
+        <div class="tb-sub">Sistema de Gestión</div>
+      </div>
+    </div>
+    <div id="clock" class="mono">00:00:00</div>
+    <div class="user-chip">
+      <div class="ava" id="t-ava"></div>
+      <div>
+        <div class="u-name" id="t-name">—</div>
+        <div class="u-role" id="t-role">—</div>
+      </div>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="logout()" style="flex-shrink:0">Salir</button>
+  </header>
+
+  <div id="sidebar-ov" class="hidden" onclick="toggleSB()"></div>
+
+  <!-- SIDEBAR -->
+  <nav id="sidebar">
+    <!-- Admin -->
+    <div id="nav-a" class="hidden">
+      <div class="nav-sec">Principal</div>
+      <div class="ni on" onclick="go('s-ad')"><div class="ni-ic">📊</div>Dashboard</div>
+      <div class="ni" onclick="go('s-at')"><div class="ni-ic">💸</div>Transacciones</div>
+      <div class="ni" onclick="go('s-ac')"><div class="ni-ic">📒</div>Contabilidad</div>
+      <div class="nav-sec">Módulos</div>
+      <div class="ni" onclick="go('s-al')"><div class="ni-ic">🪪</div>Licencias</div>
+      <div class="ni" onclick="go('s-ao')"><div class="ni-ic">👓</div>Óptica / Exámenes</div>
+      <div class="ni" onclick="go('s-ar')"><div class="ni-ic">📈</div>Reportes</div>
+      <div class="nav-sec">Admin</div>
+      <div class="ni" onclick="go('s-au')"><div class="ni-ic">👥</div>Usuarios</div>
+      <div class="ni" onclick="go('s-aaud')"><div class="ni-ic">🔍</div>Auditoría</div>
+    </div>
+    <!-- Empleado -->
+    <div id="nav-e" class="hidden">
+      <div class="nav-sec">Principal</div>
+      <div class="ni on" onclick="go('s-eh')"><div class="ni-ic">🏠</div>Inicio</div>
+      <div class="ni" onclick="go('s-er')"><div class="ni-ic">➕</div>Registrar Pago</div>
+      <div class="ni" onclick="go('s-em')"><div class="ni-ic">📋</div>Mis Registros</div>
+      <div class="nav-sec">Módulos</div>
+      <div class="ni" onclick="go('s-el')"><div class="ni-ic">🪪</div>Tipos de Licencias</div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main id="main">
+
+    <!-- ═══ ADMIN DASHBOARD ═══ -->
+    <div id="s-ad" class="sec on">
+      <div class="ph"><h2>📊 Dashboard <span>Administrativo</span></h2><p>Vista general del negocio — actualizado en tiempo real</p></div>
+      <div class="stats" id="ad-stats">
+        <div class="stat"><div class="s-ico">⏳</div><div class="s-val">—</div><div class="s-lbl">Cargando...</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:14px" id="dash-charts-wrap">
+        <div class="card">
+          <div class="ct"><div><div class="ctit">🪪 Por Tipo de Licencia (Hoy)</div><div class="csub">Tramitaciones del día</div></div></div>
+          <div class="ch-rows" id="ch-lic"></div>
+        </div>
+        <div class="card">
+          <div class="ct"><div><div class="ctit">🏦 Por Banco (Hoy)</div><div class="csub">Solo transferencias</div></div></div>
+          <div class="ch-rows" id="ch-banco"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct"><div class="ctit">⚡ Últimas Transacciones</div><button class="btn btn-ghost btn-sm" onclick="go('s-at')">Ver todas →</button></div>
+        <div class="tw"><table><thead><tr><th>#</th><th>Fecha/Hora</th><th>Empleado</th><th>Cliente</th><th>DPI</th><th>Servicio</th><th>Pago</th><th>Total</th></tr></thead><tbody id="tb-ad"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- ═══ ADMIN TRANSACCIONES ═══ -->
+    <div id="s-at" class="sec">
+      <div class="ph"><h2>💸 <span>Transacciones</span></h2><p>Historial completo de ingresos</p></div>
+      <div class="card">
+        <div class="ctit mb4">Filtros Rápidos</div>
+        <div class="chips" id="chips-a">
+          <div class="chip on" onclick="setPer('hoy','a')" data-p="hoy">Hoy</div>
+          <div class="chip" onclick="setPer('ayer','a')" data-p="ayer">Ayer</div>
+          <div class="chip" onclick="setPer('semana','a')" data-p="semana">Esta Semana</div>
+          <div class="chip" onclick="setPer('s-ant','a')" data-p="s-ant">Semana Pasada</div>
+          <div class="chip" onclick="setPer('15d','a')" data-p="15d">Últimos 15 días</div>
+          <div class="chip" onclick="setPer('mes','a')" data-p="mes">Este Mes</div>
+          <div class="chip" onclick="setPer('m-ant','a')" data-p="m-ant">Mes Pasado</div>
+          <div class="chip" onclick="setPer('todo','a')" data-p="todo">Todo</div>
+        </div>
+        <div class="fbar">
+          <div class="field"><label>Tipo</label>
+            <select id="f-srv-a" onchange="renderTA()">
+              <option value="">Todos</option>
+              <option value="Licencia">Solo Licencias</option>
+              <option value="Examen">Solo Examen de Vista</option>
+            </select>
+          </div>
+          <div class="field"><label>Pago</label>
+            <select id="f-pag-a" onchange="renderTA()">
+              <option value="">Todos</option>
+              <option value="Transferencia">Transferencia</option>
+              <option value="Efectivo">Efectivo</option>
+            </select>
+          </div>
+          <div class="field"><label>Desde</label><input type="date" id="f-di-a" onchange="renderTA()"></div>
+          <div class="field"><label>Hasta</label><input type="date" id="f-df-a" onchange="renderTA()"></div>
+          <button class="btn btn-gold btn-sm" onclick="expAll()" style="align-self:flex-end;margin-bottom:0">⬇️ CSV</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct"><div class="ctit">Registros</div><div id="ta-cnt" class="sm muted">—</div></div>
+        <div class="tw">
+          <table>
+            <thead><tr><th>#</th><th>Fecha</th><th>Hora</th><th>Empleado</th><th>Cliente</th><th>DPI</th><th>Teléfono</th><th>Email</th><th>NIT</th><th>Servicio</th><th>Tipo Lic.</th><th>Examen</th><th>Pago</th><th>Banco</th><th>Confirmación</th><th>M.Licencia</th><th>M.Examen</th><th>TOTAL</th><th>Observaciones</th></tr></thead>
+            <tbody id="tb-at"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ CONTABILIDAD ═══ -->
+    <div id="s-ac" class="sec">
+      <div class="ph"><h2>📒 <span>Contabilidad</span></h2><p>Control de ingresos y cuadre de caja</p></div>
+      <div class="stats" id="ac-stats"></div>
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:13px">
+        <div class="card">
+          <div class="ct"><div class="ctit">💰 Cuadre por Empleado — Total histórico</div></div>
+          <div class="tw"><table><thead><tr><th>Empleado</th><th>Registros</th><th>Transferencias</th><th>Efectivo</th><th>Licencias</th><th>Exámenes</th><th>TOTAL</th></tr></thead><tbody id="tb-cua"></tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="ct"><div class="ctit">Tipo de Pago</div></div>
+          <div class="ch-rows" id="ch-pago"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ LICENCIAS (admin) ═══ -->
+    <div id="s-al" class="sec">
+      <div class="ph"><h2>🪪 <span>Licencias</span></h2><p>Tramitaciones registradas</p></div>
+      <div class="stats" id="al-stats"></div>
+      <div class="card mb4">
+        <div class="ct"><div class="ctit">Tipos de Licencias — Reglamento Guatemala</div></div>
+        <div class="tw">
+          <table>
+            <thead><tr><th>Tipo</th><th>Vehículos que autoriza</th><th>Remuneración</th></tr></thead>
+            <tbody>
+              <tr><td><span class="b b-gold">A</span></td><td>Transporte de carga &gt;3.5t, transporte escolar y colectivo (urbano y extraurbano)</td><td><span class="b b-ok">Sí</span></td></tr>
+              <tr><td><span class="b b-inf">B</span></td><td>Automóviles o vehículos hasta 3.5t de peso bruto máximo</td><td><span class="b b-ok">Sí</span></td></tr>
+              <tr><td><span class="b b-ok">C</span></td><td>Automóviles, paneles, microbuses, pick-ups con o sin remolque, hasta 3.5t</td><td><span class="b b-err">No</span></td></tr>
+              <tr><td><span class="b b-warn">M</span></td><td>Toda clase de motobicicletas y motocicletas</td><td>—</td></tr>
+              <tr><td><span class="b b-err">E</span></td><td>Maquinaria agrícola e industrial (no autoriza otros vehículos)</td><td>—</td></tr>
+              <tr><td><span class="b b-inf">Renovación</span></td><td>Renovación de licencia vigente de cualquier tipo</td><td>Según tipo</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct"><div class="ctit">Historial de Tramitaciones</div><button class="btn btn-gold btn-sm" onclick="expLic()">⬇️ CSV</button></div>
+        <div class="tw"><table><thead><tr><th>#</th><th>Fecha</th><th>Cliente</th><th>DPI</th><th>Tipo</th><th>Examen</th><th>Pago</th><th>Total</th><th>Empleado</th></tr></thead><tbody id="tb-al"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- ═══ ÓPTICA ═══ -->
+    <div id="s-ao" class="sec">
+      <div class="ph"><h2>👓 <span>Óptica / Exámenes de Vista</span></h2><p>Registro de exámenes realizados</p></div>
+      <div class="stats" id="ao-stats"></div>
+      <div class="card">
+        <div class="ct"><div class="ctit">Historial de Exámenes de Vista</div><button class="btn btn-gold btn-sm" onclick="expOpt()">⬇️ CSV</button></div>
+        <div class="tw"><table><thead><tr><th>#</th><th>Fecha</th><th>Cliente</th><th>DPI</th><th>Email</th><th>Junto con Licencia</th><th>Monto Examen</th><th>Tipo Pago</th><th>Empleado</th></tr></thead><tbody id="tb-ao"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- ═══ REPORTES ═══ -->
+    <div id="s-ar" class="sec">
+      <div class="ph"><h2>📈 <span>Reportes</span></h2><p>Exportar datos a Google Sheets / Excel</p></div>
+      <div class="card">
+        <p class="sm muted" style="margin-bottom:18px;line-height:1.7">Los datos están guardados en tu Google Sheet. Para análisis adicional puedes descargar CSV e importar en Sheets: <strong>Archivo → Importar → Subir archivo</strong>.</p>
+        <div style="display:flex;flex-direction:column;gap:9px">
+          <div style="display:flex;align-items:center;gap:12px;background:var(--bg3);border:1px solid var(--brd);border-radius:10px;padding:13px 15px">
+            <span style="flex:1;font-size:13px">📋 <strong>Todas las Transacciones</strong> — Historial completo</span>
+            <button class="btn btn-gold btn-sm" onclick="expAll()">⬇️ CSV</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;background:var(--bg3);border:1px solid var(--brd);border-radius:10px;padding:13px 15px">
+            <span style="flex:1;font-size:13px">🪪 <strong>Solo Licencias</strong></span>
+            <button class="btn btn-gold btn-sm" onclick="expLic()">⬇️ CSV</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;background:var(--bg3);border:1px solid var(--brd);border-radius:10px;padding:13px 15px">
+            <span style="flex:1;font-size:13px">👓 <strong>Exámenes de Vista</strong></span>
+            <button class="btn btn-gold btn-sm" onclick="expOpt()">⬇️ CSV</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;background:var(--bg3);border:1px solid var(--brd);border-radius:10px;padding:13px 15px">
+            <span style="flex:1;font-size:13px">👥 <strong>Cuadre por Empleado</strong></span>
+            <button class="btn btn-gold btn-sm" onclick="expEmp()">⬇️ CSV</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ USUARIOS ═══ -->
+    <div id="s-au" class="sec">
+      <div class="ph"><h2>👥 <span>Usuarios</span></h2><p>Cuentas del sistema</p></div>
+      <div id="ul-wrap"></div>
+    </div>
+
+    <!-- ═══ AUDITORÍA ═══ -->
+    <div id="s-aaud" class="sec">
+      <div class="ph"><h2>🔍 <span>Auditoría</span></h2><p>Registro de actividad</p></div>
+      <div class="card">
+        <div class="ct"><div class="ctit">Log de Actividad</div><button class="btn btn-ghost btn-sm" onclick="loadAudit()">🔄 Actualizar</button></div>
+        <div class="tw"><table><thead><tr><th>Fecha/Hora</th><th>Usuario</th><th>Acción</th><th>Detalle</th></tr></thead><tbody id="tb-aud"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- ═══ EMP HOME ═══ -->
+    <div id="s-eh" class="sec on">
+      <div class="ph"><h2>🏠 <span>Bienvenido/a</span></h2><p id="eh-bv">Panel de empleado</p></div>
+      <div class="stats" id="eh-stats"></div>
+      <div class="card">
+        <div class="ct"><div class="ctit">⚡ Mis Registros de Hoy</div><button class="btn btn-gold btn-sm" onclick="go('s-er')">➕ Nuevo Registro</button></div>
+        <div class="tw"><table><thead><tr><th>#</th><th>Hora</th><th>Cliente</th><th>DPI</th><th>Servicio</th><th>Tipo Lic.</th><th>Examen</th><th>Pago</th><th>Total</th></tr></thead><tbody id="tb-eh"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- ═══ EMP REGISTRAR PAGO ═══ -->
+    <div id="s-er" class="sec">
+      <div class="ph"><h2>➕ <span>Registrar Pago</span></h2><p>Ingresa los datos del cliente y la transacción</p></div>
+      <div class="card">
+
+        <!-- 1. TIPO DE PAGO -->
+        <div class="div-t">💳 Tipo de Pago</div>
+        <div class="pay-row">
+          <div class="pay-card on" id="pc-t" onclick="setPay('Transferencia')">
+            <div class="pc-ico">🔄</div>
+            <div><div class="pc-tit">Transferencia</div><div class="pc-sub">Pago bancario digital</div></div>
+          </div>
+          <div class="pay-card" id="pc-e" onclick="setPay('Efectivo')">
+            <div class="pc-ico">💵</div>
+            <div><div class="pc-tit">Efectivo</div><div class="pc-sub">Pago en físico</div></div>
+          </div>
+        </div>
+
+        <!-- 2. BANCOS (solo transferencia) -->
+        <div id="bk-wrap">
+          <div class="div-t mt3">🏦 Banco de Origen</div>
+          <div class="banks" id="banks"></div>
+        </div>
+
+        <!-- 3. SERVICIO -->
+        <div class="div-t mt3">🗂️ ¿Qué trámite realiza hoy?</div>
+        <div class="fg fg2 mt2">
+          <div id="tog-lic" class="srv-tog on" onclick="togSrv('lic')">
+            <div class="st-ico">🪪</div>
+            <div><div class="st-t1">Licencia de Conducir</div><div class="st-t2">Tramitación o renovación</div></div>
+            <div class="sw"></div>
+          </div>
+          <div id="tog-ex" class="srv-tog" onclick="togSrv('ex')">
+            <div class="st-ico">👁️</div>
+            <div><div class="st-t1">Examen de Vista</div><div class="st-t2">¿También hace examen?</div></div>
+            <div class="sw"></div>
+          </div>
+        </div>
+
+        <!-- 4. CAMPOS LICENCIA -->
+        <div id="fl" class="fg fg2 mt3">
+          <div class="field">
+            <label class="lbl lbl-req">Tipo de Licencia</label>
+            <select id="f-tlic">
+              <option value="">— Seleccionar —</option>
+              <option value="A">Tipo A — Transporte carga/colectivo &gt;3.5t</option>
+              <option value="B">Tipo B — Hasta 3.5t con remuneración</option>
+              <option value="C">Tipo C — Hasta 3.5t sin remuneración</option>
+              <option value="M">Tipo M — Motocicletas y motobicicletas</option>
+              <option value="E">Tipo E — Maquinaria agrícola/industrial</option>
+              <option value="Renovación">Renovación de licencia vigente</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="lbl lbl-req">Monto Licencia (Q.)</label>
+            <input type="number" id="f-mlic" placeholder="0.00" step="0.01" min="0" oninput="calcTot()">
+          </div>
+        </div>
+
+        <!-- 5. CAMPOS EXAMEN -->
+        <div id="fe" class="hidden mt3">
+          <div class="field">
+            <label class="lbl lbl-req">Monto Examen de Vista (Q.)</label>
+            <input type="number" id="f-mex" placeholder="0.00" step="0.01" min="0" style="max-width:280px" oninput="calcTot()">
+          </div>
+        </div>
+
+        <!-- 6. DATOS CLIENTE -->
+        <div class="div-t mt3">👤 Datos del Cliente</div>
+        <div class="fg fg2">
+          <div class="field">
+            <label class="lbl lbl-req">Nombre Completo</label>
+            <input type="text" id="f-nom" placeholder="Primer nombre y apellidos">
+          </div>
+          <div class="field">
+            <label class="lbl lbl-req">DPI</label>
+            <input type="text" id="f-dpi" placeholder="0000 00000 0000" maxlength="15">
+          </div>
+          <div class="field">
+            <label class="lbl">Teléfono</label>
+            <input type="tel" id="f-tel" placeholder="5555-5555">
+          </div>
+          <div class="field">
+            <label class="lbl">Correo Electrónico</label>
+            <input type="email" id="f-ema" placeholder="correo@ejemplo.com">
+          </div>
+          <div class="field">
+            <label class="lbl">NIT (si aplica)</label>
+            <input type="text" id="f-nit" placeholder="CF o número de NIT">
+          </div>
+          <div class="field">
+            <label class="lbl">Dirección</label>
+            <input type="text" id="f-dir" placeholder="Zona, municipio, departamento">
+          </div>
+        </div>
+
+        <!-- 7. CONFIRMACIÓN + OBS -->
+        <div id="conf-w" class="fg fg2 mt3">
+          <div class="field">
+            <label class="lbl lbl-req">No. Confirmación de Pago</label>
+            <input type="text" id="f-conf" placeholder="Número de transacción / referencia">
+          </div>
+          <div class="field">
+            <label class="lbl">Observaciones</label>
+            <input type="text" id="f-obs" placeholder="Notas adicionales...">
+          </div>
+        </div>
+        <div id="obs-cash" class="hidden mt3">
+          <div class="field">
+            <label class="lbl">Observaciones</label>
+            <input type="text" id="f-obs2" placeholder="Notas adicionales...">
+          </div>
+        </div>
+
+        <div class="div"></div>
+
+        <!-- FOOTER -->
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <button class="btn btn-ok" style="font-size:15px;padding:13px 28px" onclick="guardar()">✅ Guardar Registro</button>
+          <button class="btn btn-ghost" onclick="limpiar()">🔄 Limpiar</button>
+          <div style="margin-left:auto">
+            <div class="amt-box">
+              <span class="amt-lbl">Total a Registrar</span>
+              <span class="amt-val" id="tot-disp">Q 0.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ EMP MIS REGISTROS ═══ -->
+    <div id="s-em" class="sec">
+      <div class="ph"><h2>📋 <span>Mis Registros</span></h2><p>Tus transacciones registradas</p></div>
+      <div class="card">
+        <div class="ctit mb4">Filtrar por Período</div>
+        <div class="chips" id="chips-e">
+          <div class="chip on" onclick="setPer('hoy','e')" data-p="hoy">Hoy</div>
+          <div class="chip" onclick="setPer('ayer','e')" data-p="ayer">Ayer</div>
+          <div class="chip" onclick="setPer('semana','e')" data-p="semana">Esta Semana</div>
+          <div class="chip" onclick="setPer('s-ant','e')" data-p="s-ant">Semana Pasada</div>
+          <div class="chip" onclick="setPer('15d','e')" data-p="15d">Últimos 15 días</div>
+          <div class="chip" onclick="setPer('mes','e')" data-p="mes">Este Mes</div>
+          <div class="chip" onclick="setPer('todo','e')" data-p="todo">Todo</div>
+        </div>
+        <div class="fbar mb4">
+          <div class="field">
+            <label>Filtrar por</label>
+            <select id="f-srv-e" onchange="renderEM()">
+              <option value="">Todos</option>
+              <option value="Licencia">Solo Licencias</option>
+              <option value="Examen">Solo Exámenes de Vista</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct"><div class="ctit">Mis Transacciones</div><div id="em-tot" style="font-size:20px;font-weight:900;color:var(--gold-l);font-variant-numeric:tabular-nums">Q 0.00</div></div>
+        <div class="tw"><table><thead><tr><th>#</th><th>Fecha</th><th>Hora</th><th>Cliente</th><th>DPI</th><th>Servicio</th><th>Tipo Lic.</th><th>Examen</th><th>Pago</th><th>Banco</th><th>Confirmación</th><th>Total</th></tr></thead><tbody id="tb-em"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- ═══ EMP LICENCIAS (guía) ═══ -->
+    <div id="s-el" class="sec">
+      <div class="ph"><h2>🪪 <span>Tipos de Licencias</span></h2><p>Reglamento oficial — Guatemala</p></div>
+      <div class="card">
+        <div class="tw">
+          <table>
+            <thead><tr><th>Tipo</th><th>Descripción oficial</th><th>Uso / Autoriza</th><th>Remuneración</th></tr></thead>
+            <tbody>
+              <tr><td><span class="b b-gold">A</span></td><td>Para conducir toda clase de vehículos de transporte de carga de más de 3.5 toneladas métricas de peso bruto máximo, transporte escolar y transporte colectivo (urbano y extraurbano).</td><td>Carga pesada, transporte escolar, buses urbanos y extraurbanos</td><td><span class="b b-ok">Sí</span></td></tr>
+              <tr><td><span class="b b-inf">B</span></td><td>Para conducir toda clase de automóviles o vehículos automotores de hasta 3.5 toneladas métricas de peso bruto máximo, pudiendo recibir remuneración por conducir.</td><td>Vehículos particulares y comerciales hasta 3.5t</td><td><span class="b b-ok">Sí</span></td></tr>
+              <tr><td><span class="b b-ok">C</span></td><td>Para conducir toda clase de automóviles, paneles, microbuses, pick-ups con o sin remolque y un peso bruto máximo de hasta 3.5 toneladas métricas sin recibir remuneración.</td><td>Uso personal — automóviles, pick-ups, microbuses, paneles</td><td><span class="b b-err">No</span></td></tr>
+              <tr><td><span class="b b-warn">M</span></td><td>Para conducir toda clase de motobicicletas y motocicletas.</td><td>Motos, scooters, motobicicletas</td><td>—</td></tr>
+              <tr><td><span class="b b-err">E</span></td><td>Para conducir maquinaria agrícola e industrial. Este tipo de licencia no autoriza a su titular a conducir otro tipo de vehículo.</td><td>Tractores, montacargas, maquinaria pesada agrícola/industrial</td><td>—</td></tr>
+              <tr><td><span class="b b-inf">Renovación</span></td><td>Renovación de licencia vigente de cualquier categoría (A, B, C, M o E).</td><td>Aplica según categoría original de la licencia</td><td>Según tipo</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- FAB -->
+<button id="fab" onclick="go('s-er')">➕</button>
+
+<!-- LOADING -->
+<div id="loading" class="hidden">
+  <div class="spin"></div>
+  <div class="spin-t" id="spin-t">Cargando...</div>
+</div>
+
+<!-- TOASTS -->
+<div id="toasts"></div>
+
+<script>
+// ═══════════════════════════════════════════
+//  DATOS DE USUARIOS Y BANCOS
+// ═══════════════════════════════════════════
+const USUARIOS = [
+  { id:'admin1', name:'Erick Garcia',   pass:'Admin2024!', rol:'admin', email:'egarcia@garciaescuela.com.gt' },
+  { id:'admin2', name:'Billy Garcia',   pass:'Admin2024!', rol:'admin', email:'bgarcia@garciaescuela.com.gt' },
+  { id:'emp01',  name:'Ana López',       pass:'Emp2024!',  rol:'emp',   email:'alopez@garciaescuela.com.gt' },
+  { id:'emp02',  name:'Carlos Pérez',    pass:'Emp2024!',  rol:'emp',   email:'cperez@garciaescuela.com.gt' },
+  { id:'emp03',  name:'María Ramos',     pass:'Emp2024!',  rol:'emp',   email:'mramos@garciaescuela.com.gt' },
+  { id:'emp04',  name:'Juan Hernández',  pass:'Emp2024!',  rol:'emp',   email:'jhernandez@garciaescuela.com.gt' },
+  { id:'emp05',  name:'Sofía Castro',    pass:'Emp2024!',  rol:'emp',   email:'scastro@garciaescuela.com.gt' },
+  { id:'emp06',  name:'Diego Morales',   pass:'Emp2024!',  rol:'emp',   email:'dmorales@garciaescuela.com.gt' },
+  { id:'emp07',  name:'Lucía Fuentes',   pass:'Emp2024!',  rol:'emp',   email:'lfuentes@garciaescuela.com.gt' },
+  { id:'emp08',  name:'Roberto Díaz',    pass:'Emp2024!',  rol:'emp',   email:'rdiaz@garciaescuela.com.gt' },
+  { id:'emp09',  name:'Patricia Lima',   pass:'Emp2024!',  rol:'emp',   email:'plima@garciaescuela.com.gt' },
+  { id:'emp10',  name:'Fernando Godoy',  pass:'Emp2024!',  rol:'emp',   email:'fgodoy@garciaescuela.com.gt' },
+];
+
+const BANCOS = [
+  { id:'banrural',   n:'Banrural',          logo:'https://tse1.mm.bing.net/th/id/OIP.5nuYnFDCCXFVwuLtL9t-pwHaD_?w=200&h=110&rs=1&pid=ImgDetMain&o=7&rm=3' },
+  { id:'industrial', n:'Banco Industrial',  logo:'https://i.pinimg.com/originals/44/3c/80/443c800270a48718a688b685499f9213.png' },
+  { id:'bac',        n:'BAC Credomatic',    logo:'https://www.baccredomatic.com/themes/custom/bac_theme/images/logo.png' },
+  { id:'gyt',        n:'G&T Continental',   logo:'https://tse3.mm.bing.net/th/id/OIP.tfULlDeIsv9-3OsZHVAXbQHaC3?rs=1&pid=ImgDetMain&o=7&rm=3' },
+  { id:'cuscatlan',  n:'Banco Cuscatlán',   logo:'https://tse1.mm.bing.net/th/id/OIP.lYP66PCLPd7ZiK6iIFI7PAHaEj?rs=1&pid=ImgDetMain&o=7&rm=3' },
+  { id:'ficohsa',    n:'Ficohsa',           logo:'https://tse2.mm.bing.net/th/id/OIP.t2eAWRLV7t45N8QgYOWAzgHaCq?rs=1&pid=ImgDetMain&o=7&rm=3' },
+  { id:'ban',        n:'BAN',               logo:'https://th.bing.com/th/id/R.5dfc079037314674da46c2520417e92e?rik=akPgI35vjhC2oA&pid=ImgRaw&r=0' },
+  { id:'bantrab',    n:'Bantrab',           logo:'https://tse3.mm.bing.net/th/id/OIP.eLaRs23TElbslTrpzMSBwwHaB3?rs=1&pid=ImgDetMain&o=7&rm=3' },
+  { id:'promerica',  n:'Promerica',         logo:'https://www.bancopromerica.com.gt/recursos/landing/2020/julio/cobros/images/logo_banco_promerica.png' },
+];
+
+// ═══════════════════════════════════════════
+//  ESTADO GLOBAL
+// ═══════════════════════════════════════════
+let API_URL  = '';
+let DEMO     = false;
+let USER     = null;
+let payType  = 'Transferencia';
+let selBank  = '';
+let licOn    = true;
+let exOn     = false;
+let perA     = 'hoy';
+let perE     = 'hoy';
+let cache    = [];
+
+// ─── DOM helpers ───
+const $  = id => document.getElementById(id);
+const vv = id => ($( id)?.value || '').trim();
+const sh = id => $(id)?.classList.remove('hidden');
+const hi = id => $(id)?.classList.add('hidden');
+
+// ═══════════════════════════════════════════
+//  SETUP
+// ═══════════════════════════════════════════
+function init() {
+  API_URL = localStorage.getItem('g_api') || '';
+  DEMO    = localStorage.getItem('g_demo') === '1';
+  if (API_URL || DEMO) { hi('setup-screen'); sh('login-screen'); }
+  else { sh('setup-screen'); hi('login-screen'); }
+  renderBancos();
+}
+
+async function probarYGuardarConfig() {
+  const url = vv('cfg-url');
+  if (!url.includes('script.google.com/macros/s/')) {
+    $('cfg-err').textContent = '❌ URL inválida — debe ser una URL de Google Apps Script que termine en /exec';
+    sh('cfg-err'); return;
+  }
+  hi('cfg-err');
+  showL('Probando conexión con Google Sheets...');
+  try {
+    const r = await fetch(url + '?action=ping');
+    const d = await r.json();
+    hideL();
+    if (d.ok) {
+      API_URL = url;
+      localStorage.setItem('g_api', url);
+      DEMO = false; localStorage.removeItem('g_demo');
+      toast('ok','✅','Conexión exitosa — ' + (d.msg || 'API activa'));
+      hi('setup-screen'); sh('login-screen');
+    } else {
+      $('cfg-err').textContent = 'Error de la API: ' + (d.msg || 'Respuesta inesperada');
+      sh('cfg-err');
+    }
+  } catch(e) {
+    hideL();
+    $('cfg-err').textContent = '⚠️ No se pudo conectar: ' + e.message + ' — Asegúrate de que la implementación sea pública y esté correctamente configurada.';
+    sh('cfg-err');
+  }
+}
+
+function modoDemo() {
+  DEMO = true;
+  localStorage.setItem('g_demo','1');
+  localStorage.removeItem('g_api');
+  toast('warn','🧪','Modo Demo activado');
+  hi('setup-screen'); sh('login-screen');
+}
+
+function volverConfig() {
+  USER = null;
+  hi('app'); hi('login-screen');
+  sh('setup-screen');
+}
+
+// ═══════════════════════════════════════════
+//  AUTH
+// ═══════════════════════════════════════════
+function login() {
+  const u = vv('l-u').toLowerCase();
+  const p = vv('l-p');
+  const usr = USUARIOS.find(x =>
+    (x.email.toLowerCase()===u || x.name.toLowerCase()===u || x.id===u) && x.pass===p
+  );
+  if (!usr) {
+    $('l-err').textContent = '❌ Usuario o contraseña incorrectos.';
+    sh('l-err');
+    setTimeout(()=>hi('l-err'), 4000);
+    return;
+  }
+  USER = usr;
+  apiAudit('LOGIN', 'Inicio de sesión');
+  bootApp();
+}
+
+$('l-p').addEventListener('keydown', e => { if(e.key==='Enter') login(); });
+
+function logout() {
+  apiAudit('LOGOUT','Cierre de sesión');
+  USER = null; cache = [];
+  hi('app'); sh('login-screen');
+  $('l-u').value=''; $('l-p').value='';
+  hi('fab');
+}
+
+// ═══════════════════════════════════════════
+//  BOOT
+// ═══════════════════════════════════════════
+function bootApp() {
+  hi('login-screen'); sh('app');
+  const ava = $('t-ava');
+  ava.textContent = USER.name.split(' ').map(n=>n[0]).join('').substring(0,2).toUpperCase();
+  ava.className = 'ava ' + (USER.rol==='admin'?'ava-a':'ava-e');
+  $('t-name').textContent = USER.name;
+  $('t-role').textContent = USER.rol==='admin'?'👑 Administrador':'👤 Empleado';
+  hi('nav-a'); hi('nav-e');
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  if (USER.rol==='admin') {
+    sh('nav-a');
+    $('s-ad').classList.add('on');
+    $('nav-a').querySelector('.ni').classList.add('on');
+    hi('fab');
+    cargarDash();
+  } else {
+    sh('nav-e');
+    $('s-eh').classList.add('on');
+    $('nav-e').querySelector('.ni').classList.add('on');
+    $('fab').style.display='flex';
+    $('eh-bv').textContent = 'Hola ' + USER.name + ' — ' + hoyTexto();
+    cargarEmpHome();
+  }
+  renderUserList();
+  startClock();
+}
+
+// ═══════════════════════════════════════════
+//  NAVEGACIÓN
+// ═══════════════════════════════════════════
+function go(id) {
+  $('sidebar').classList.remove('open');
+  $('sidebar-ov').classList.add('hidden');
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  $(id)?.classList.add('on');
+  const ni = document.querySelector(`[onclick*="${id}"]`);
+  if(ni && ni.classList.contains('ni')) ni.classList.add('on');
+  switch(id){
+    case 's-ad':  cargarDash(); break;
+    case 's-at':  renderTA(); break;
+    case 's-ac':  renderCont(); break;
+    case 's-al':  renderAL(); break;
+    case 's-ao':  renderAO(); break;
+    case 's-au':  renderUserList(); break;
+    case 's-aaud':loadAudit(); break;
+    case 's-eh':  cargarEmpHome(); break;
+    case 's-em':  renderEM(); break;
+  }
+}
+
+function toggleSB() {
+  $('sidebar').classList.toggle('open');
+  $('sidebar-ov').classList.toggle('hidden');
+}
+
+// ═══════════════════════════════════════════
+//  API
+// ═══════════════════════════════════════════
+
+// La clave del problema CORS con Apps Script:
+// Apps Script con "Cualquier persona" responde a GET con ?action=...
+// El fetch DEBE ser sin credenciales y el resultado es JSON directo.
+async function apiGet(action, params={}) {
+  if (DEMO) return apiDemoGet(action, params);
+  const p = new URLSearchParams({ action, ...flatStr(params) });
+  const res = await fetch(API_URL + '?' + p.toString(), {
+    method: 'GET',
+    mode: 'cors',         // Apps Script SÍ soporta CORS en GET cuando está publicado como "Cualquier persona"
+    cache: 'no-cache',
+  });
+  return res.json();
+}
+
+async function apiPost(action, datos) {
+  if (DEMO) return apiDemoPost(action, datos);
+  // Para guardar usamos GET con data=JSON (Apps Script lee parámetros GET sin problemas)
+  const p = new URLSearchParams({
+    action,
+    data: JSON.stringify(datos)
+  });
+  const res = await fetch(API_URL + '?' + p.toString(), {
+    method: 'GET',
+    mode: 'cors',
+    cache: 'no-cache',
+  });
+  return res.json();
+}
+
+function flatStr(obj) {
+  const r = {};
+  for(const k in obj) r[k] = String(obj[k]);
+  return r;
+}
+
+async function apiAudit(accion, detalle) {
+  try {
+    await apiGet('auditSave', { usuario: USER?.name||'?', accion, detalle });
+  } catch(e) { /* silencioso */ }
+}
+
+// ─── DEMO mode ───
+const demoStore = {
+  get rec()  { try{ return JSON.parse(localStorage.getItem('g_rec')||'[]'); } catch(e){ return []; } },
+  set rec(v) { localStorage.setItem('g_rec', JSON.stringify(v)); },
+  get aud()  { try{ return JSON.parse(localStorage.getItem('g_aud')||'[]'); } catch(e){ return []; } },
+  set aud(v) { localStorage.setItem('g_aud', JSON.stringify(v)); },
+};
+
+function apiDemoGet(action, params) {
+  switch(action) {
+    case 'ping': return { ok:true, msg:'Demo activo' };
+    case 'getAll': {
+      let r = [...demoStore.rec].reverse();
+      if(params.empleadoId) r = r.filter(x=>x.EmpleadoID===params.empleadoId);
+      return { ok:true, registros:r };
+    }
+    case 'auditGet': return { ok:true, logs:[...demoStore.aud].reverse().slice(0,200) };
+    case 'auditSave': {
+      const a = demoStore.aud;
+      a.unshift({ Timestamp:new Date().toISOString(), Empleado:params.usuario||'?', Accion:params.accion, Detalle:params.detalle });
+      demoStore.aud = a.slice(0,500);
+      return { ok:true };
+    }
+    default: return { ok:false, msg:'Demo: acción desconocida' };
+  }
+}
+
+function apiDemoPost(action, datos) {
+  if (action === 'save') {
+    const now = new Date();
+    const id = 'G-DEMO-' + now.getTime();
+    const r = {
+      ID: id,
+      Fecha: fmtFecha(now),
+      Hora: fmtHora(now),
+      Timestamp: now.toISOString(),
+      EmpleadoID: datos.empleadoId,
+      Empleado:   datos.empleado,
+      Cliente:    datos.cliente,
+      DPI:        datos.dpi,
+      Telefono:   datos.telefono,
+      Email:      datos.email,
+      NIT:        datos.nit,
+      Direccion:  datos.direccion,
+      Servicio:   datos.servicio,
+      TipoLicencia: datos.tipoLicencia,
+      ExamenVista:  datos.examenVista,
+      MontoLicencia: parseFloat(datos.montoLicencia||0),
+      MontoExamen:   parseFloat(datos.montoExamen||0),
+      MontoTotal:    parseFloat(datos.montoTotal||0),
+      TipoPago:   datos.tipoPago,
+      Banco:      datos.banco,
+      NoConfirmacion: datos.noConfirmacion,
+      Observaciones:  datos.observaciones,
+    };
+    const arr = demoStore.rec;
+    arr.push(r);
+    demoStore.rec = arr;
+    return { ok:true, id };
+  }
+  return { ok:false };
+}
+
+// ═══════════════════════════════════════════
+//  FETCH DE DATOS
+// ═══════════════════════════════════════════
+async function fetchAll() {
+  showL('Cargando datos...');
+  try {
+    const res = await apiGet('getAll');
+    hideL();
+    if (res && res.registros) { cache = res.registros; return cache; }
+    return cache;
+  } catch(e) {
+    hideL();
+    toast('err','❌','Error al cargar: ' + e.message);
+    return cache;
+  }
+}
+
+// ═══════════════════════════════════════════
+//  PERÍODOS
+// ═══════════════════════════════════════════
+function getPer(per) {
+  const hoy = new Date(); hoy.setHours(0,0,0,0);
+  let from, to = new Date(); to.setHours(23,59,59,999);
+  switch(per) {
+    case 'hoy':    from=new Date(hoy); break;
+    case 'ayer':   from=new Date(hoy); from.setDate(from.getDate()-1); to=new Date(from); to.setHours(23,59,59,999); break;
+    case 'semana': { const d=hoy.getDay(); from=new Date(hoy); from.setDate(from.getDate()-d); break; }
+    case 's-ant':  { const d=hoy.getDay(); to=new Date(hoy); to.setDate(to.getDate()-d-1); to.setHours(23,59,59,999); from=new Date(to); from.setDate(from.getDate()-6); from.setHours(0,0,0,0); break; }
+    case '15d':    from=new Date(hoy); from.setDate(from.getDate()-14); break;
+    case 'mes':    from=new Date(hoy.getFullYear(),hoy.getMonth(),1); break;
+    case 'm-ant':  { const m=hoy.getMonth()===0?11:hoy.getMonth()-1; const y=hoy.getMonth()===0?hoy.getFullYear()-1:hoy.getFullYear(); from=new Date(y,m,1); to=new Date(y,m+1,0); to.setHours(23,59,59,999); break; }
+    default:       from=new Date('2020-01-01'); to=new Date(); to.setHours(23,59,59,999);
+  }
+  return { from, to };
+}
+
+function parseFecha(str) {
+  if(!str) return null;
+  const s = String(str);
+  if(s.includes('/')) { const p=s.split('/'); return new Date(p[2],p[1]-1,p[0]); }
+  if(s.includes('T')) return new Date(s);
+  return new Date(s);
+}
+
+function filtrar(recs, per, srv, empId, diStr, dfStr) {
+  let f = [...recs];
+  if(diStr || dfStr) {
+    const from = diStr ? new Date(diStr) : new Date('2020-01-01');
+    const to   = dfStr ? new Date(dfStr+'T23:59:59') : new Date();
+    f = f.filter(r => { const d=parseFecha(r.Fecha||r.fecha); return d&&d>=from&&d<=to; });
+  } else if(per && per!=='todo') {
+    const {from,to} = getPer(per);
+    f = f.filter(r => { const d=parseFecha(r.Fecha||r.fecha); return d&&d>=from&&d<=to; });
+  }
+  if(srv) f = f.filter(r=>(r.Servicio||r.servicio||'').includes(srv));
+  if(empId) f = f.filter(r=>(r.EmpleadoID||r.empleadoId)===empId);
+  return f;
+}
+
+function setPer(p, panel) {
+  if(panel==='a'){
+    perA=p;
+    document.querySelectorAll('#chips-a .chip').forEach(c=>c.classList.toggle('on',c.dataset.p===p));
+    $('f-di-a').value=''; $('f-df-a').value='';
+    renderTA();
+  } else {
+    perE=p;
+    document.querySelectorAll('#chips-e .chip').forEach(c=>c.classList.toggle('on',c.dataset.p===p));
+    renderEM();
+  }
+}
+
+// ═══════════════════════════════════════════
+//  DASHBOARD ADMIN
+// ═══════════════════════════════════════════
+async function cargarDash() {
+  const recs = await fetchAll();
+  const {from,to} = getPer('hoy');
+  const hoy  = recs.filter(r=>{ const d=parseFecha(r.Fecha||r.fecha); return d&&d>=from&&d<=to; });
+  const mes  = filtrar(recs,'mes','','');
+  const sum  = arr=>arr.reduce((a,r)=>a+parseFloat(r.MontoTotal||r.montoTotal||0),0);
+
+  $('ad-stats').innerHTML = [
+    stat('💰', fm(sum(hoy)), 'Ingresos Hoy', 'color:var(--gold-l)'),
+    stat('📅', fm(sum(mes)), 'Ingresos del Mes', 'color:var(--gold)'),
+    stat('🔄', fm(sum(hoy.filter(r=>(r.TipoPago||r.tipoPago)==='Transferencia'))), 'Transferencias Hoy', 'color:var(--inf)'),
+    stat('💵', fm(sum(hoy.filter(r=>(r.TipoPago||r.tipoPago)==='Efectivo'))), 'Efectivo Hoy', 'color:var(--ok)'),
+    stat('🪪', hoy.filter(r=>(r.Servicio||r.servicio||'').includes('Licencia')).length, 'Licencias Hoy', 'color:var(--warn)'),
+    stat('👓', hoy.filter(r=>(r.Servicio||r.servicio||'').includes('Examen')).length, 'Exámenes Hoy', 'color:#c07be8'),
+  ].join('');
+
+  // Chart licencias
+  const lm={};
+  hoy.filter(r=>(r.Servicio||r.servicio||'').includes('Licencia')).forEach(r=>{
+    const k='Tipo '+(r.TipoLicencia||r.tipoLicencia||'?');
+    lm[k]=(lm[k]||0)+parseFloat(r.MontoLicencia||r.montoLicencia||0);
+  });
+  const lmax=Math.max(...Object.values(lm),1);
+  $('ch-lic').innerHTML = Object.entries(lm).length
+    ? Object.entries(lm).map(([k,v])=>`<div class="ch-row"><div class="ch-lbl">${k}</div><div class="ch-trk"><div class="ch-fill" style="width:${Math.round(v/lmax*100)}%"></div></div><div class="ch-val">${fm(v)}</div></div>`).join('')
+    : '<p style="font-size:12px;color:var(--txt3);padding:14px">Sin licencias hoy</p>';
+
+  // Chart bancos
+  const bm={};
+  hoy.filter(r=>(r.TipoPago||r.tipoPago)==='Transferencia').forEach(r=>{
+    const k=r.Banco||r.banco||'N/A'; bm[k]=(bm[k]||0)+parseFloat(r.MontoTotal||r.montoTotal||0);
+  });
+  const bmax=Math.max(...Object.values(bm),1);
+  $('ch-banco').innerHTML = Object.entries(bm).length
+    ? Object.entries(bm).map(([k,v])=>`<div class="ch-row"><div class="ch-lbl">${k}</div><div class="ch-trk"><div class="ch-fill ch-fill-b" style="width:${Math.round(v/bmax*100)}%"></div></div><div class="ch-val">${fm(v)}</div></div>`).join('')
+    : '<p style="font-size:12px;color:var(--txt3);padding:14px">Sin transferencias hoy</p>';
+
+  // Últimas 10
+  const last=recs.slice(0,10);
+  $('tb-ad').innerHTML = last.length ? last.map((r,i)=>`<tr>
+    <td>${i+1}</td>
+    <td style="white-space:nowrap;font-size:11px">${r.Fecha||r.fecha}<br><span style="color:var(--txt3)">${r.Hora||r.hora}</span></td>
+    <td style="font-size:11px">${r.Empleado||r.empleado}</td>
+    <td>${r.Cliente||r.cliente}</td>
+    <td style="font-size:11px">${r.DPI||r.dpi||'—'}</td>
+    <td><span class="b ${(r.Servicio||r.servicio||'').includes('Licencia')?'b-gold':'b-inf'}">${r.Servicio||r.servicio}</span></td>
+    <td><span class="b ${(r.TipoPago||r.tipoPago)==='Transferencia'?'b-ok':'b-inf'}">${r.TipoPago||r.tipoPago}</span></td>
+    <td class="tn">${fm(r.MontoTotal||r.montoTotal)}</td>
+  </tr>`).join('') : eRow(8);
+}
+
+// ═══════════════════════════════════════════
+//  TRANSACCIONES ADMIN
+// ═══════════════════════════════════════════
+async function renderTA() {
+  const recs = await fetchAll();
+  const diStr=vv('f-di-a'); const dfStr=vv('f-df-a');
+  const srv=vv('f-srv-a'); const pag=vv('f-pag-a');
+  let f = filtrar(recs, perA, '', '', diStr, dfStr);
+  if(srv) f=f.filter(r=>(r.Servicio||r.servicio||'').includes(srv));
+  if(pag) f=f.filter(r=>(r.TipoPago||r.tipoPago)===pag);
+  const tot=f.reduce((a,r)=>a+parseFloat(r.MontoTotal||r.montoTotal||0),0);
+  $('ta-cnt').textContent = f.length+' registros | Total: '+fm(tot);
+  $('tb-at').innerHTML = f.length ? f.map((r,i)=>`<tr>
+    <td>${i+1}</td>
+    <td style="white-space:nowrap;font-size:11px">${r.Fecha||r.fecha}</td>
+    <td style="font-size:11px">${r.Hora||r.hora}</td>
+    <td style="font-size:11px">${r.Empleado||r.empleado}</td>
+    <td>${r.Cliente||r.cliente}</td>
+    <td style="font-size:11px">${r.DPI||r.dpi||'—'}</td>
+    <td style="font-size:11px">${r.Telefono||r.telefono||'—'}</td>
+    <td style="font-size:10px;max-width:120px">${r.Email||r.email||'—'}</td>
+    <td style="font-size:11px">${r.NIT||r.nit||'—'}</td>
+    <td><span class="b b-gold" style="font-size:9px">${r.Servicio||r.servicio}</span></td>
+    <td style="font-size:11px">${r.TipoLicencia||r.tipoLicencia||'—'}</td>
+    <td><span class="b ${(r.ExamenVista||r.examenVista)==='Sí'?'b-ok':'b-warn'}" style="font-size:9px">${r.ExamenVista||r.examenVista||'No'}</span></td>
+    <td><span class="b ${(r.TipoPago||r.tipoPago)==='Transferencia'?'b-ok':'b-inf'}" style="font-size:9px">${r.TipoPago||r.tipoPago}</span></td>
+    <td style="font-size:10px">${r.Banco||r.banco||'—'}</td>
+    <td style="font-size:10px">${r.NoConfirmacion||r.noConfirmacion||'—'}</td>
+    <td class="tn" style="font-size:12px">${fm(r.MontoLicencia||r.montoLicencia)}</td>
+    <td class="tn" style="font-size:12px">${fm(r.MontoExamen||r.montoExamen)}</td>
+    <td class="tn">${fm(r.MontoTotal||r.montoTotal)}</td>
+    <td style="font-size:10px">${r.Observaciones||r.observaciones||'—'}</td>
+  </tr>`).join('') : eRow(19);
+}
+
+// ═══════════════════════════════════════════
+//  CONTABILIDAD
+// ═══════════════════════════════════════════
+async function renderCont() {
+  const recs = await fetchAll();
+  const sem=filtrar(recs,'semana','','');
+  const mes=filtrar(recs,'mes','','');
+  const sum=arr=>arr.reduce((a,r)=>a+parseFloat(r.MontoTotal||r.montoTotal||0),0);
+  $('ac-stats').innerHTML=[
+    stat('📅',fm(sum(sem)),'Esta Semana','color:var(--gold-l)'),
+    stat('🗓️',fm(sum(mes)),'Este Mes','color:var(--gold)'),
+    stat('🪪',fm(sum(recs.filter(r=>(r.Servicio||r.servicio||'').includes('Licencia')))),'Total Licencias','color:var(--warn)'),
+    stat('👓',fm(sum(recs.filter(r=>(r.Servicio||r.servicio||'').includes('Examen')))),'Total Exámenes','color:#c07be8'),
+  ].join('');
+  const em={};
+  recs.forEach(r=>{
+    const e=r.Empleado||r.empleado||'?';
+    if(!em[e]) em[e]={c:0,t:0,ef:0,l:0,ex:0};
+    em[e].c++; const mt=parseFloat(r.MontoTotal||r.montoTotal||0),ml=parseFloat(r.MontoLicencia||r.montoLicencia||0),me=parseFloat(r.MontoExamen||r.montoExamen||0);
+    if((r.TipoPago||r.tipoPago)==='Transferencia') em[e].t+=mt; else em[e].ef+=mt;
+    em[e].l+=ml; em[e].ex+=me;
+  });
+  $('tb-cua').innerHTML=Object.entries(em).length
+    ?Object.entries(em).map(([e,v])=>`<tr><td>${e}</td><td>${v.c}</td><td class="tn" style="color:var(--ok)">${fm(v.t)}</td><td class="tn" style="color:var(--warn)">${fm(v.ef)}</td><td class="tn">${fm(v.l)}</td><td class="tn" style="color:#c07be8">${fm(v.ex)}</td><td class="tn">${fm(v.l+v.ex)}</td></tr>`).join('')
+    :eRow(7);
+  const tT=sum(recs.filter(r=>(r.TipoPago||r.tipoPago)==='Transferencia'));
+  const tE=sum(recs.filter(r=>(r.TipoPago||r.tipoPago)==='Efectivo'));
+  const mx=Math.max(tT,tE,1);
+  $('ch-pago').innerHTML=`
+    <div class="ch-row"><div class="ch-lbl">Transferencia</div><div class="ch-trk"><div class="ch-fill" style="width:${Math.round(tT/mx*100)}%"></div></div><div class="ch-val">${fm(tT)}</div></div>
+    <div class="ch-row"><div class="ch-lbl">Efectivo</div><div class="ch-trk"><div class="ch-fill" style="width:${Math.round(tE/mx*100)}%;background:linear-gradient(90deg,var(--ok),#1a8a40)"></div></div><div class="ch-val">${fm(tE)}</div></div>`;
+}
+
+// ═══════════════════════════════════════════
+//  ADMIN LICENCIAS / ÓPTICA
+// ═══════════════════════════════════════════
+async function renderAL() {
+  const recs=(await fetchAll()).filter(r=>(r.Servicio||r.servicio||'').includes('Licencia'));
+  const hoy=filtrar(recs,'hoy','','');
+  const lm={};hoy.forEach(r=>{const k=r.TipoLicencia||r.tipoLicencia||'?';lm[k]=(lm[k]||0)+1;});
+  const top=Object.entries(lm).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const sum=arr=>arr.reduce((a,r)=>a+parseFloat(r.MontoTotal||r.montoTotal||0),0);
+  $('al-stats').innerHTML=[stat('💰',fm(sum(hoy)),'Ingresos Lic. Hoy','color:var(--gold-l)'),...top.map(([k,v])=>stat('🪪',v,'Tipo '+k+' Hoy','color:var(--warn)'))].join('');
+  $('tb-al').innerHTML=recs.length?recs.map((r,i)=>`<tr>
+    <td>${i+1}</td><td>${r.Fecha||r.fecha}</td><td>${r.Cliente||r.cliente}</td><td style="font-size:11px">${r.DPI||r.dpi||'—'}</td>
+    <td><span class="b b-gold">Tipo ${r.TipoLicencia||r.tipoLicencia}</span></td>
+    <td><span class="b ${(r.ExamenVista||r.examenVista)==='Sí'?'b-ok':'b-warn'}">${r.ExamenVista||r.examenVista||'No'}</span></td>
+    <td><span class="b ${(r.TipoPago||r.tipoPago)==='Transferencia'?'b-ok':'b-inf'}">${r.TipoPago||r.tipoPago}</span></td>
+    <td class="tn">${fm(r.MontoTotal||r.montoTotal)}</td>
+    <td style="font-size:11px">${r.Empleado||r.empleado}</td>
+  </tr>`).join(''):eRow(9);
+}
+
+async function renderAO() {
+  const recs=(await fetchAll()).filter(r=>(r.Servicio||r.servicio||'').includes('Examen'));
+  const sum=arr=>arr.reduce((a,r)=>a+parseFloat(r.MontoExamen||r.montoExamen||0),0);
+  $('ao-stats').innerHTML=[stat('💰',fm(sum(recs)),'Total Exámenes','color:#c07be8'),stat('📦',recs.length,'Exámenes realizados','color:var(--inf)')].join('');
+  $('tb-ao').innerHTML=recs.length?recs.map((r,i)=>`<tr>
+    <td>${i+1}</td><td>${r.Fecha||r.fecha}</td><td>${r.Cliente||r.cliente}</td>
+    <td style="font-size:11px">${r.DPI||r.dpi||'—'}</td>
+    <td style="font-size:10px">${r.Email||r.email||'—'}</td>
+    <td><span class="b ${(r.Servicio||r.servicio||'').includes('Licencia')?'b-gold':'b-warn'}">${(r.Servicio||r.servicio||'').includes('Licencia')?'Con Licencia':'Solo Examen'}</span></td>
+    <td class="tn">${fm(r.MontoExamen||r.montoExamen)}</td>
+    <td><span class="b ${(r.TipoPago||r.tipoPago)==='Transferencia'?'b-ok':'b-inf'}">${r.TipoPago||r.tipoPago}</span></td>
+    <td style="font-size:11px">${r.Empleado||r.empleado}</td>
+  </tr>`).join(''):eRow(9);
+}
+
+// ═══════════════════════════════════════════
+//  EMP HOME
+// ═══════════════════════════════════════════
+async function cargarEmpHome() {
+  const all=await fetchAll();
+  const mis=all.filter(r=>(r.EmpleadoID||r.empleadoId)===USER.id);
+  const hoy=filtrar(mis,'hoy','','');
+  const sum=arr=>arr.reduce((a,r)=>a+parseFloat(r.MontoTotal||r.montoTotal||0),0);
+  $('eh-stats').innerHTML=[
+    stat('💰',fm(sum(hoy)),'Mis Ingresos Hoy','color:var(--gold-l)'),
+    stat('📋',hoy.length,'Mis Registros Hoy','color:var(--inf)'),
+    stat('🪪',hoy.filter(r=>(r.Servicio||r.servicio||'').includes('Licencia')).length,'Licencias Hoy','color:var(--warn)'),
+    stat('👓',hoy.filter(r=>(r.Servicio||r.servicio||'').includes('Examen')).length,'Exámenes Hoy','color:#c07be8'),
+  ].join('');
+  $('tb-eh').innerHTML=hoy.length?hoy.map((r,i)=>`<tr>
+    <td>${i+1}</td><td>${r.Hora||r.hora}</td><td>${r.Cliente||r.cliente}</td>
+    <td style="font-size:11px">${r.DPI||r.dpi||'—'}</td>
+    <td><span class="b b-gold" style="font-size:9px">${r.Servicio||r.servicio}</span></td>
+    <td style="font-size:11px">${r.TipoLicencia||r.tipoLicencia||'—'}</td>
+    <td><span class="b ${(r.ExamenVista||r.examenVista)==='Sí'?'b-ok':'b-warn'}" style="font-size:9px">${r.ExamenVista||r.examenVista||'No'}</span></td>
+    <td><span class="b ${(r.TipoPago||r.tipoPago)==='Transferencia'?'b-ok':'b-inf'}" style="font-size:9px">${r.TipoPago||r.tipoPago}</span></td>
+    <td class="tn">${fm(r.MontoTotal||r.montoTotal)}</td>
+  </tr>`).join(''):eRow(9,'🌅 Sin registros hoy. ¡A empezar!');
+}
+
+// ═══════════════════════════════════════════
+//  EMP MIS REGISTROS
+// ═══════════════════════════════════════════
+async function renderEM() {
+  const all=await fetchAll();
+  const mis=all.filter(r=>(r.EmpleadoID||r.empleadoId)===USER.id);
+  const srv=vv('f-srv-e');
+  let f=filtrar(mis,perE,'','');
+  if(srv) f=f.filter(r=>(r.Servicio||r.servicio||'').includes(srv));
+  const tot=f.reduce((a,r)=>a+parseFloat(r.MontoTotal||r.montoTotal||0),0);
+  $('em-tot').textContent=fm(tot);
+  $('tb-em').innerHTML=f.length?f.map((r,i)=>`<tr>
+    <td>${i+1}</td><td>${r.Fecha||r.fecha}</td><td>${r.Hora||r.hora}</td>
+    <td>${r.Cliente||r.cliente}</td><td style="font-size:11px">${r.DPI||r.dpi||'—'}</td>
+    <td><span class="b b-gold" style="font-size:9px">${r.Servicio||r.servicio}</span></td>
+    <td style="font-size:11px">${r.TipoLicencia||r.tipoLicencia||'—'}</td>
+    <td><span class="b ${(r.ExamenVista||r.examenVista)==='Sí'?'b-ok':'b-warn'}" style="font-size:9px">${r.ExamenVista||r.examenVista||'No'}</span></td>
+    <td><span class="b ${(r.TipoPago||r.tipoPago)==='Transferencia'?'b-ok':'b-inf'}" style="font-size:9px">${r.TipoPago||r.tipoPago}</span></td>
+    <td style="font-size:10px">${r.Banco||r.banco||'—'}</td>
+    <td style="font-size:10px">${r.NoConfirmacion||r.noConfirmacion||'—'}</td>
+    <td class="tn">${fm(r.MontoTotal||r.montoTotal)}</td>
+  </tr>`).join(''):eRow(12);
+}
+
+// ═══════════════════════════════════════════
+//  FORM — GUARDAR REGISTRO
+// ═══════════════════════════════════════════
+function renderBancos() {
+  const g=$('banks'); if(!g) return;
+  g.innerHTML=BANCOS.map(b=>`
+    <div class="bk" id="bk-${b.id}" onclick="selBanco('${b.id}')">
+      <img src="${b.logo}" alt="${b.n}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <div class="bk-fb">${b.n.substring(0,4)}</div>
+      <div class="bk-n">${b.n}</div>
+    </div>`).join('');
+}
+
+function selBanco(id) {
+  selBank=id;
+  document.querySelectorAll('.bk').forEach(b=>b.classList.remove('on'));
+  $('bk-'+id)?.classList.add('on');
+}
+
+function getBankName(id) { return BANCOS.find(b=>b.id===id)?.n||id; }
+
+function setPay(t) {
+  payType=t;
+  $('pc-t').classList.toggle('on',t==='Transferencia');
+  $('pc-e').classList.toggle('on',t==='Efectivo');
+  $('bk-wrap').style.display=t==='Transferencia'?'block':'none';
+  $('conf-w').style.display=t==='Transferencia'?'grid':'none';
+  $('obs-cash').classList.toggle('hidden',t==='Transferencia');
+}
+
+function togSrv(which) {
+  if(which==='lic') {
+    licOn=!licOn;
+    if(!licOn&&!exOn){ licOn=true; return; }
+  } else {
+    exOn=!exOn;
+    if(!licOn&&!exOn){ exOn=true; return; }
+  }
+  $('tog-lic').classList.toggle('on',licOn);
+  $('tog-ex').classList.toggle('on',exOn);
+  $('fl').classList.toggle('hidden',!licOn);
+  $('fe').classList.toggle('hidden',!exOn);
+  calcTot();
+}
+
+function calcTot() {
+  const ml=licOn?parseFloat(vv('f-mlic')||'0'):0;
+  const me=exOn?parseFloat(vv('f-mex')||'0'):0;
+  $('tot-disp').textContent=fm(ml+me);
+}
+
+async function guardar() {
+  const nom=vv('f-nom'); const dpi=vv('f-dpi');
+  const mLic=licOn?parseFloat(vv('f-mlic')||'0'):0;
+  const mEx=exOn?parseFloat(vv('f-mex')||'0'):0;
+  const tLic=vv('f-tlic');
+
+  if(!nom){ toast('err','⚠️','Ingresa el nombre del cliente'); return; }
+  if(!dpi){ toast('err','⚠️','Ingresa el DPI del cliente'); return; }
+  if(licOn&&!tLic){ toast('err','⚠️','Selecciona el tipo de licencia'); return; }
+  if(licOn&&mLic<=0){ toast('err','⚠️','Ingresa el monto de la licencia'); return; }
+  if(exOn&&mEx<=0){ toast('err','⚠️','Ingresa el monto del examen de vista'); return; }
+  if(payType==='Transferencia'&&!selBank){ toast('err','⚠️','Selecciona el banco de origen'); return; }
+  if(payType==='Transferencia'&&!vv('f-conf')){ toast('err','⚠️','Ingresa el No. de confirmación de pago'); return; }
+
+  let srv='';
+  if(licOn&&exOn) srv='Licencia+Examen';
+  else if(licOn) srv='Licencia';
+  else srv='Examen';
+
+  const obs=payType==='Transferencia'?vv('f-obs'):vv('f-obs2');
+
+  const datos={
+    empleadoId:    USER.id,
+    empleado:      USER.name,
+    cliente:       nom,
+    dpi,
+    telefono:      vv('f-tel'),
+    email:         vv('f-ema'),
+    nit:           vv('f-nit'),
+    direccion:     vv('f-dir'),
+    servicio:      srv,
+    tipoLicencia:  licOn?tLic:'',
+    examenVista:   exOn?'Sí':'No',
+    montoLicencia: mLic,
+    montoExamen:   mEx,
+    montoTotal:    mLic+mEx,
+    tipoPago:      payType,
+    banco:         payType==='Transferencia'?getBankName(selBank):'',
+    noConfirmacion:payType==='Transferencia'?vv('f-conf'):'',
+    observaciones: obs,
+  };
+
+  showL('Guardando en Google Sheets...');
+  try {
+    const res=await apiPost('save',datos);
+    hideL();
+    if(res&&res.ok!==false){
+      toast('ok','✅','Registro guardado — '+fm(datos.montoTotal));
+      apiAudit('REGISTRO',srv+' | '+nom+' | '+fm(datos.montoTotal));
+      limpiar();
+      cache=[];
+    } else {
+      toast('err','❌','Error: '+(res?.msg||res?.error||'Error desconocido'));
+    }
+  } catch(e) {
+    hideL();
+    toast('err','❌','Error de conexión: '+e.message);
+  }
+}
+
+function limpiar() {
+  ['f-nom','f-dpi','f-tel','f-ema','f-nit','f-dir','f-mlic','f-mex','f-conf','f-obs','f-obs2'].forEach(id=>{const e=$(id);if(e)e.value='';});
+  $('f-tlic').value=''; selBank='';
+  document.querySelectorAll('.bk').forEach(b=>b.classList.remove('on'));
+  $('tot-disp').textContent='Q 0.00';
+}
+
+// ═══════════════════════════════════════════
+//  USUARIOS
+// ═══════════════════════════════════════════
+function renderUserList() {
+  const w=$('ul-wrap'); if(!w) return;
+  w.innerHTML=USUARIOS.map(u=>`
+    <div style="display:flex;align-items:center;gap:13px;background:var(--s2);border:1px solid var(--brd);border-radius:11px;padding:13px 15px;margin-bottom:9px;flex-wrap:wrap">
+      <div class="ava ${u.rol==='admin'?'ava-a':'ava-e'}">${u.name.split(' ').map(n=>n[0]).join('').substring(0,2).toUpperCase()}</div>
+      <div style="flex:1;min-width:140px">
+        <div style="font-weight:700;font-size:13px">${u.name}</div>
+        <div style="font-size:11px;color:var(--txt2)">${u.email} · <span style="font-family:monospace">${u.id}</span></div>
+      </div>
+      <span class="b ${u.rol==='admin'?'b-gold':'b-inf'}">${u.rol==='admin'?'Administrador':'Empleado'}</span>
+      <span style="font-size:10px;color:var(--txt3)">Pass: <span style="font-family:monospace;color:var(--warn)">${u.pass}</span></span>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════
+//  AUDITORÍA
+// ═══════════════════════════════════════════
+async function loadAudit() {
+  showL('Cargando auditoría...');
+  try {
+    const res=await apiGet('auditGet');
+    hideL();
+    const logs=res?.logs||[];
+    $('tb-aud').innerHTML=logs.length?logs.map(l=>`<tr>
+      <td style="white-space:nowrap;font-size:11px">${new Date(l.Timestamp||l.timestamp).toLocaleString('es-GT')}</td>
+      <td>${l.Empleado||l.empleado||'?'}</td>
+      <td><span class="b b-gold">${l.Accion||l.accion}</span></td>
+      <td style="font-size:12px">${l.Detalle||l.detalle}</td>
+    </tr>`).join(''):eRow(4);
+  } catch(e) {
+    hideL(); toast('err','❌',e.message);
+  }
+}
+
+// ═══════════════════════════════════════════
+//  EXPORTS CSV
+// ═══════════════════════════════════════════
+function toCSV(rows,heads){
+  const esc=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+  return[heads.map(esc).join(','),...rows.map(r=>r.map(esc).join(','))].join('\n');
+}
+function dlCSV(csv,name){
+  const b=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(b); a.download=name+'_'+hoyISO()+'.csv'; a.click();
+  toast('ok','⬇️','CSV descargado correctamente');
+}
+async function expAll(){
+  const r=await fetchAll();
+  const H=['#','Fecha','Hora','Empleado','Cliente','DPI','Teléfono','Email','NIT','Dirección','Servicio','Tipo Licencia','Examen Vista','Monto Licencia','Monto Examen','TOTAL','Tipo Pago','Banco','No. Confirmación','Observaciones'];
+  dlCSV(toCSV(r.map((x,i)=>[i+1,x.Fecha||x.fecha,x.Hora||x.hora,x.Empleado||x.empleado,x.Cliente||x.cliente,x.DPI||x.dpi,x.Telefono||x.telefono,x.Email||x.email,x.NIT||x.nit,x.Direccion||x.direccion,x.Servicio||x.servicio,x.TipoLicencia||x.tipoLicencia,x.ExamenVista||x.examenVista,x.MontoLicencia||x.montoLicencia,x.MontoExamen||x.montoExamen,x.MontoTotal||x.montoTotal,x.TipoPago||x.tipoPago,x.Banco||x.banco,x.NoConfirmacion||x.noConfirmacion,x.Observaciones||x.observaciones]),H),'Garcia_Transacciones');
+}
+async function expLic(){
+  const r=(await fetchAll()).filter(x=>(x.Servicio||x.servicio||'').includes('Licencia'));
+  const H=['#','Fecha','Hora','Empleado','Cliente','DPI','Email','Tipo Licencia','Examen','Monto Lic.','Monto Exam.','TOTAL','Tipo Pago','Banco','Confirmación'];
+  dlCSV(toCSV(r.map((x,i)=>[i+1,x.Fecha||x.fecha,x.Hora||x.hora,x.Empleado||x.empleado,x.Cliente||x.cliente,x.DPI||x.dpi,x.Email||x.email,x.TipoLicencia||x.tipoLicencia,x.ExamenVista||x.examenVista,x.MontoLicencia||x.montoLicencia,x.MontoExamen||x.montoExamen,x.MontoTotal||x.montoTotal,x.TipoPago||x.tipoPago,x.Banco||x.banco,x.NoConfirmacion||x.noConfirmacion]),H),'Garcia_Licencias');
+}
+async function expOpt(){
+  const r=(await fetchAll()).filter(x=>(x.Servicio||x.servicio||'').includes('Examen'));
+  const H=['#','Fecha','Hora','Empleado','Cliente','DPI','Email','Con Licencia','Monto Examen','Tipo Pago','Banco','Confirmación'];
+  dlCSV(toCSV(r.map((x,i)=>[i+1,x.Fecha||x.fecha,x.Hora||x.hora,x.Empleado||x.empleado,x.Cliente||x.cliente,x.DPI||x.dpi,x.Email||x.email,(x.Servicio||x.servicio||'').includes('Licencia')?'Sí':'No',x.MontoExamen||x.montoExamen,x.TipoPago||x.tipoPago,x.Banco||x.banco,x.NoConfirmacion||x.noConfirmacion]),H),'Garcia_Examenes');
+}
+async function expEmp(){
+  const recs=await fetchAll(); const m={};
+  recs.forEach(r=>{const e=r.Empleado||r.empleado||'?';if(!m[e]){m[e]={c:0,t:0,ef:0,l:0,ex:0};}m[e].c++;const mt=parseFloat(r.MontoTotal||r.montoTotal||0),ml=parseFloat(r.MontoLicencia||r.montoLicencia||0),me=parseFloat(r.MontoExamen||r.montoExamen||0);if((r.TipoPago||r.tipoPago)==='Transferencia')m[e].t+=mt;else m[e].ef+=mt;m[e].l+=ml;m[e].ex+=me;});
+  const H=['Empleado','Registros','Transferencias','Efectivo','Licencias','Exámenes','TOTAL'];
+  dlCSV(toCSV(Object.entries(m).map(([e,v])=>[e,v.c,v.t.toFixed(2),v.ef.toFixed(2),v.l.toFixed(2),v.ex.toFixed(2),(v.l+v.ex).toFixed(2)]),H),'Garcia_Empleados');
+}
+
+// ═══════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════
+function fm(n){ return 'Q '+parseFloat(n||0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
+function hoyISO(){ return new Date().toISOString().split('T')[0]; }
+function hoyTexto(){ return new Date().toLocaleDateString('es-GT',{weekday:'long',year:'numeric',month:'long',day:'numeric'}); }
+function fmtFecha(d){ return d.toLocaleDateString('es-GT',{day:'2-digit',month:'2-digit',year:'numeric'}); }
+function fmtHora(d){ return d.toLocaleTimeString('es-GT',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}); }
+
+function stat(ico,val,lbl,st){ return `<div class="stat"><div class="s-ico">${ico}</div><div class="s-val" style="${st}">${val}</div><div class="s-lbl">${lbl}</div></div>`; }
+function eRow(n,msg='Sin registros'){ return `<tr><td colspan="${n}"><div class="empty"><div class="ei">📭</div><p>${msg}</p></div></td></tr>`; }
+
+function showL(t){ $('spin-t').textContent=t||'Cargando...'; $('loading').classList.remove('hidden'); }
+function hideL(){ $('loading').classList.add('hidden'); }
+
+function toast(tipo,ico,msg){
+  const t=document.createElement('div');
+  t.className=`toast t-${tipo}`;
+  t.innerHTML=`<span class="t-ico">${ico}</span><span class="t-msg">${msg}</span>`;
+  $('toasts').appendChild(t);
+  setTimeout(()=>t.remove(),3500);
+}
+
+function startClock(){
+  const f=()=>$('clock').textContent=new Date().toLocaleTimeString('es-GT',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+  f(); setInterval(f,1000);
+}
+
+// ─── Init ───
+init();
+</script>
+</body>
+</html>
